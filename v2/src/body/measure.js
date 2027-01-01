@@ -92,6 +92,10 @@ export function dHash(gray) {
   }
   return bits;
 }
+/** Same photo used twice (also after re-saving): tiny grey thumbnails differ by under 3 levels on average.
+    Two different photos of one person against the same wall differ far more. */
+export function thumb(gray) { const { width: w, height: h, data } = gray, n = 24, out = new Float32Array(n * n); for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) out[y * n + x] = data[Math.floor((y + 0.5) * h / n) * w + Math.floor((x + 0.5) * w / n)]; return out; }
+export function nearlySame(a, b) { if (a.length !== b.length) return false; let d = 0; for (let i = 0; i < a.length; i++) d += Math.abs(a[i] - b[i]); return d / a.length < 3; }
 export function hamming(a, b) { let d = 0; for (let i = 0; i < a.length; i++) if (a[i] !== b[i]) d++; return d; }
 
 /**
@@ -103,7 +107,7 @@ export function combineViews(front, side, { heightMm, hairMm = 0, fittedClothing
   if (!(heightMm >= 450 && heightMm <= 2500)) problems.push('height_missing');
   if (!(hairMm >= 0 && hairMm <= 60)) problems.push('hair_out_of_range');
   if (!fittedClothing) problems.push('loose_clothing');
-  if (hashes && hashes.front && hashes.side && hamming(hashes.front, hashes.side) <= 6) problems.push('duplicate_photo');
+  if (hashes && hashes.front && hashes.side && nearlySame(hashes.front, hashes.side)) problems.push('duplicate_photo');
   if (front && side && Math.abs(front.level - side.level) > 1e-6) problems.push('inconsistent_level');
   if (problems.length || !front?.ok || !side?.ok) return { ok: false, problems };
   const eff = heightMm + hairMm; // the outline includes hair; the measured height does not

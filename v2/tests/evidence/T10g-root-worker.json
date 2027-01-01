@@ -1,0 +1,23 @@
+{
+ "current": {
+  "cachesBefore": [
+   "fitscan-2027-01-01a",
+   "fitscan-v2-2027-01-01a"
+  ],
+  "cachesAfterV1Update": [
+   "fitscan-2027-01-01b"
+  ],
+  "v2OpensOfflineAfterV1Update": "Find the T-shirt size that fits"
+ },
+ "patched": {
+  "cachesBefore": [
+   "fitscan-2027-01-01a",
+   "fitscan-v2-2027-01-01a"
+  ],
+  "cachesAfterV1Update": [
+   "fitscan-v2-2027-01-01a",
+   "fitscan-2027-01-01b"
+  ],
+  "v2OpensOfflineAfterV1Update": "Find the T-shirt size that fits"
+ }
+}

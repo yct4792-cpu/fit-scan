@@ -1,0 +1,23 @@
+<!DOCTYPE html><html><body style="margin:0"><canvas id="c" width="900" height="1200"></canvas>
+<script>window.ARMS="behind"</script><script src="../../../lib/three.min.js"></script>
+<script src="../../../sample.js"></script>
+<script>
+const m=FitSample.build({floor:false,noise:0.001,seg:96,arms:window.ARMS||undefined});
+const g=new THREE.BufferGeometry(); g.setAttribute('position',new THREE.BufferAttribute(m.pos,3)); g.setIndex(new THREE.BufferAttribute(m.idx,1));
+const col=new Float32Array(m.pos.length);
+for(let i=0;i<m.pos.length;i+=3){const x=m.pos[i],y=m.pos[i+1];let c;
+ if(y>1.17) c=[0.15,0.1,0.07]; else if(y>1.05) c=[0.88,0.68,0.55]; else if(y>0.56&&Math.abs(x)<0.16) c=[0.8,0.15,0.15]; else if(y>=0.56||Math.abs(x)>0.16&&y>0.45) c=[0.88,0.68,0.55]; else if(y>0.07) c=[0.15,0.25,0.5]; else c=[0.1,0.1,0.1];
+ col.set(c,i);}
+g.setAttribute('color',new THREE.BufferAttribute(col,3)); g.computeVertexNormals();
+const r=new THREE.WebGLRenderer({canvas:document.getElementById('c'),antialias:true,preserveDrawingBuffer:true});
+const s=new THREE.Scene(); s.background=new THREE.Color(0xd9d6d0);
+const fl=new THREE.Mesh(new THREE.PlaneGeometry(6,6),new THREE.MeshLambertMaterial({color:0xa89f94})); fl.rotation.x=-Math.PI/2; s.add(fl);
+const mesh=new THREE.Mesh(g,new THREE.MeshStandardMaterial({vertexColors:true,roughness:0.9})); s.add(mesh);
+s.add(new THREE.HemisphereLight(0xffffff,0x666666,1)); const d=new THREE.DirectionalLight(0xffffff,0.6); d.position.set(1,2,3); s.add(d);
+const cam=new THREE.PerspectiveCamera(40,0.75,0.1,20);
+window.shoot=(side)=>{ mesh.rotation.y=side?Math.PI/2:0; cam.position.set(0,0.7,2.6); cam.lookAt(0,0.64,0); r.render(s,cam); return document.getElementById('c').toDataURL('image/jpeg',0.92); };
+
+window.record=(secs)=>new Promise(res=>{ const cvs=document.getElementById('c'); const st=cvs.captureStream(15); const rec=new MediaRecorder(st,{mimeType:'video/webm;codecs=vp8',videoBitsPerSecond:4e6}); const ch=[]; rec.ondataavailable=e=>ch.push(e.data);
+ rec.onstop=()=>{ const fr=new FileReader(); fr.onload=()=>res(fr.result); fr.readAsDataURL(new Blob(ch,{type:'video/webm'})); };
+ const t0=performance.now(); rec.start(); (function step(){ const t=(performance.now()-t0)/1000/secs; if(t>=1){ rec.stop(); return; } const deg=15+360*(t+0.07*Math.sin(2*Math.PI*t*1.5)); mesh.rotation.y=deg*Math.PI/180; cam.position.set(0,0.7,2.6); cam.lookAt(0,0.64,0); r.render(s,cam); requestAnimationFrame(step); })(); });
+</script></body></html>

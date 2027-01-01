@@ -179,7 +179,7 @@ async function boot() {
     try {
       const c = await decodeChart(location.hash);
       ctx.charts = [c, ...ctx.charts]; ctx.state.chartId = c.id; ctx.route = 'compare'; ctx.params = { fromLink: true };
-    } catch (e) { ctx.params = { linkError: e.message }; }
+    } catch (e) { ctx.route = 'compare'; ctx.params = { linkError: e.message }; }
     history.replaceState(null, '', location.pathname + location.search); // keep the chart out of later shares and history
   }
   render();

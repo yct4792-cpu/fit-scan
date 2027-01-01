@@ -159,17 +159,35 @@ export function findLandmarks(mask, rect) {
     const mid = [(U[0] + topEdge[0]) / 2, (U[1] + topEdge[1]) / 2];
     let dir = [far[0] - mid[0], far[1] - mid[1]]; const dn = Math.hypot(...dir); dir = [dir[0] / dn, dir[1] / dn];
     // cuff edge: the longest nearly straight piece of the simplified outline whose middle is farthest from the armhole
-    let bestE = null, bestScore = -Infinity;
+    let bestE = null, bestScore = -Infinity, bestI = -1;
     for (let i = 0; i < poly.length; i++) {
       const a = poly[i], b = poly[(i + 1) % poly.length];
       if (Math.sign(a[0]) !== side || Math.sign(b[0]) !== side) continue;
       if (Math.abs(a[0]) < bodyW / 2 + 10 || Math.abs(b[0]) < bodyW / 2 + 10) continue;
       const L = Math.hypot(b[0] - a[0], b[1] - a[1]); if (L < 40) continue;
       const m = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2], far2 = Math.hypot(m[0] - mid[0], m[1] - mid[1]);
-      if (far2 > bestScore) { bestScore = far2; bestE = [a, b]; }
+      if (far2 > bestScore) { bestScore = far2; bestE = [a, b]; bestI = i; }
     }
     if (!bestE) return null;
-    const [a, b] = bestE;
+    // the cuff may be split into several nearly straight pieces: extend while the direction stays within 15 degrees
+    const n = poly.length, dirOf = (i) => { const a = poly[(i + n) % n], b = poly[(i + 1 + n) % n]; return Math.atan2(b[1] - a[1], b[0] - a[0]); };
+    const d0 = dirOf(bestI), close = x => Math.abs(Math.atan2(Math.sin(x - d0), Math.cos(x - d0))) < 0.26;
+    let i0 = bestI, i1 = bestI;
+    for (let k = 0; k < 4 && close(dirOf(i0 - 1)); k++) i0--;
+    for (let k = 0; k < 4 && close(dirOf(i1 + 1)); k++) i1++;
+    const a0 = poly[(i0 + n) % n], b0 = poly[(i1 + 1 + n) % n];
+    // refine: fit a line to the outline along the cuff, then take its extreme points on that line
+    const ex = b0[0] - a0[0], ey = b0[1] - a0[1], L2 = ex * ex + ey * ey, L = Math.sqrt(L2);
+    const near = B.filter(p => { const t = ((p[0] - a0[0]) * ex + (p[1] - a0[1]) * ey) / L2; const d = Math.abs((p[0] - a0[0]) * ey - (p[1] - a0[1]) * ex) / L; return t > 0.2 && t < 0.8 && d < 4; });
+    let a = a0, b = b0;
+    if (near.length > 6) {
+      let mx = 0, my = 0; near.forEach(p => { mx += p[0]; my += p[1]; }); mx /= near.length; my /= near.length;
+      let sxx = 0, sxy = 0, syy = 0; near.forEach(p => { const dx = p[0] - mx, dy = p[1] - my; sxx += dx * dx; sxy += dx * dy; syy += dy * dy; });
+      const th = 0.5 * Math.atan2(2 * sxy, sxx - syy), dir = [Math.cos(th), Math.sin(th)];
+      let lo = Infinity, hi = -Infinity;
+      B.forEach(p => { const dx = p[0] - mx, dy = p[1] - my, t = dx * dir[0] + dy * dir[1], d = Math.abs(-dx * dir[1] + dy * dir[0]); if (d < 2.5 && Math.abs(t) < L * 0.8) { lo = Math.min(lo, t); hi = Math.max(hi, t); } });
+      if (Number.isFinite(lo)) { a = [mx + dir[0] * lo, my + dir[1] * lo]; b = [mx + dir[0] * hi, my + dir[1] * hi]; }
+    }
     return a[1] < b[1] ? { top: a, bot: b } : { top: b, bot: a };
   };
   const sL = sleeve(-1, uL.p), sR = sleeve(1, uR.p);
@@ -231,7 +249,7 @@ export function detectGarment(img, cal, opts = {}) {
   const tipOK = !lm.flags.includes('shoulder_tip_unclear');
   const pairs = {
     flatChest: [M.chestL, M.chestR, S], length: [M.hspL, M.hemUnderL, S], shoulder: [M.tipL, M.tipR, G], sleeve: [M.tipL, M.cuffTopL, G],
-    sleeveOpening: [M.cuffTopL, M.cuffBotL, S], hem: [M.hemL, M.hemR, lm.flags.includes('curved_hem') || lm.flags.includes('uneven_hem') ? G : S],
+    sleeveOpening: [M.cuffTopL, M.cuffBotL, G], hem: [M.hemL, M.hemR, lm.flags.includes('curved_hem') || lm.flags.includes('uneven_hem') ? G : S],
     neck: [M.neckL, M.neckR, G], armhole: [M.tipL, M.underarmL, G]
   };
   const points = {};

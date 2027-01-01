@@ -1,0 +1,349 @@
+TAP version 13
+# Subtest: T06 synthetic masks: 160 cm, 1000 px span, 200 x 150 px -> 32 x 24 cm, about 88.4 cm
+ok 1 - T06 synthetic masks: 160 cm, 1000 px span, 200 x 150 px -> 32 x 24 cm, about 88.4 cm
+  ---
+  duration_ms: 74.822652
+  type: 'test'
+  ...
+# Subtest: T06 problems route to correction or refusal
+ok 2 - T06 problems route to correction or refusal
+  ---
+  duration_ms: 380.995135
+  type: 'test'
+  ...
+# Subtest: T06 hair allowance is explicit and changes the scale by (H + hair) / H
+ok 3 - T06 hair allowance is explicit and changes the scale by (H + hair) / H
+  ---
+  duration_ms: 51.131896
+  type: 'test'
+  ...
+# Subtest: Child results are marked exploratory
+ok 4 - Child results are marked exploratory
+  ---
+  duration_ms: 50.135164
+  type: 'test'
+  ...
+# Subtest: T06 duplicate check: the same photo twice is caught, two different photos of one scene are not
+ok 5 - T06 duplicate check: the same photo twice is caught, two different photos of one scene are not
+  ---
+  duration_ms: 7.051652
+  type: 'test'
+  ...
+# Subtest: T09 canvas-to-image registration at corners, with letterboxing, zoom, pan and DPR
+ok 6 - T09 canvas-to-image registration at corners, with letterboxing, zoom, pan and DPR
+  ---
+  duration_ms: 2.105461
+  type: 'test'
+  ...
+# Subtest: T09 analysis downsample and rotation are reversible
+ok 7 - T09 analysis downsample and rotation are reversible
+  ---
+  duration_ms: 0.255594
+  type: 'test'
+  ...
+# GARMENT_EVIDENCE [{"case":"default","measured_vs_truth_mm":{"flatChest":[500,500],"length":[700.0000000000001,700],"hem":[500.0000000000002,500],"sleeve":[195.21874480384983,200],"sleeveOpening":[163.6826192820484,170],"shoulder":[466.0000000000003,460],"neck":[192.00000000000023,190],"armhole":[210.60864179800407,205.97329924045982]}},{"case":"rotated","flatChest":[500.0000000000001,500],"length":[699.9999999999998,700]}]
+# Subtest: T05 rendered photo: sheet and tee found automatically; main dimensions within 6 mm
+ok 8 - T05 rendered photo: sheet and tee found automatically; main dimensions within 6 mm
+  ---
+  duration_ms: 5534.5445
+  type: 'test'
+  ...
+# Subtest: T05 rotated camera and stronger tilt still recover chest and length
+ok 9 - T05 rotated camera and stronger tilt still recover chest and length
+  ---
+  duration_ms: 4808.331419
+  type: 'test'
+  ...
+# Subtest: T05 refused: no sheet in the photo
+ok 10 - T05 refused: no sheet in the photo
+  ---
+  duration_ms: 4007.122041
+  type: 'test'
+  ...
+# Subtest: T05 refused: tee cut off by the photo edge (hem not visible)
+ok 11 - T05 refused: tee cut off by the photo edge (hem not visible)
+  ---
+  duration_ms: 4614.727122
+  type: 'test'
+  ...
+# Subtest: T05 refused: curled sheet edges
+ok 12 - T05 refused: curled sheet edges
+  ---
+  duration_ms: 4917.173273
+  type: 'test'
+  ...
+# Subtest: T05 refused: low contrast between tee and surface
+ok 13 - T05 refused: low contrast between tee and surface
+  ---
+  duration_ms: 4025.876005
+  type: 'test'
+  ...
+# Subtest: T05 refused: folded sleeve is not passed off as automatic
+ok 14 - T05 refused: folded sleeve is not passed off as automatic
+  ---
+  duration_ms: 3950.332956
+  type: 'test'
+  ...
+# Subtest: T05 refused: Letter paper declared as A4
+ok 15 - T05 refused: Letter paper declared as A4
+  ---
+  duration_ms: 4415.957185
+  type: 'test'
+  ...
+# Subtest: T05 fixture: A4 corners give 340 mm chest and 460 mm length
+ok 16 - T05 fixture: A4 corners give 340 mm chest and 460 mm length
+  ---
+  duration_ms: 3.948755
+  type: 'test'
+  ...
+# Subtest: T05 the same lengths are recovered after perspective, rotation and rescaling of every point
+ok 17 - T05 the same lengths are recovered after perspective, rotation and rescaling of every point
+  ---
+  duration_ms: 4.504678
+  type: 'test'
+  ...
+# Subtest: T05 bad references are refused
+ok 18 - T05 bad references are refused
+  ---
+  duration_ms: 0.760304
+  type: 'test'
+  ...
+# Subtest: T05 noisy taps: 2 px corner nudges move the chest by a few mm and far points more
+ok 19 - T05 noisy taps: 2 px corner nudges move the chest by a few mm and far points more
+  ---
+  duration_ms: 9.16636
+  type: 'test'
+  ...
+# Subtest: T06 arithmetic: 160 cm over 1000 px, 200 px by 150 px gives 32 x 24 cm and about 88.4 cm
+ok 20 - T06 arithmetic: 160 cm over 1000 px, 200 px by 150 px gives 32 x 24 cm and about 88.4 cm
+  ---
+  duration_ms: 0.15071
+  type: 'test'
+  ...
+# Subtest: T07 repeats: [80,84] -> 82; [80,81,120] -> 81 with a warning
+ok 21 - T07 repeats: [80,84] -> 82; [80,81,120] -> 81 with a warning
+  ---
+  duration_ms: 0.158463
+  type: 'test'
+  ...
+# Subtest: Homography with more than four points is a least-squares fit
+ok 22 - Homography with more than four points is a least-squares fit
+  ---
+  duration_ms: 0.776987
+  type: 'test'
+  ...
+# Subtest: T09 every literal key exists in all three languages
+ok 23 - T09 every literal key exists in all three languages
+  ---
+  duration_ms: 2.159778
+  type: 'test'
+  ...
+# Subtest: T09 the three languages have the same keys and the same {placeholders}
+ok 24 - T09 the three languages have the same keys and the same {placeholders}
+  ---
+  duration_ms: 3.138163
+  type: 'test'
+  ...
+# Subtest: T09 codes produced by the engines all have text
+ok 25 - T09 codes produced by the engines all have text
+  ---
+  duration_ms: 0.434323
+  type: 'test'
+  ...
+# Subtest: V1 finding: two-photo median takes the lower value; V2 takes the middle
+ok 26 - V1 finding: two-photo median takes the lower value; V2 takes the middle
+  ---
+  duration_ms: 0.727336
+  type: 'test'
+  ...
+# Subtest: V1 finding: fixed plus or minus 3 cm; V2 sensitivity follows the photos
+ok 27 - V1 finding: fixed plus or minus 3 cm; V2 sensitivity follows the photos
+  ---
+  duration_ms: 131.205033
+  type: 'test'
+  ...
+# Subtest: V1 finding: a typed shirt chest silently overrides the body session; V2 ranks only the target the person chose
+ok 28 - V1 finding: a typed shirt chest silently overrides the body session; V2 ranks only the target the person chose
+  ---
+  duration_ms: 5.428385
+  type: 'test'
+  ...
+# Subtest: V1 finding: size and "Asian height label" inferred without any product chart; V2 refuses to invent a size
+ok 29 - V1 finding: size and "Asian height label" inferred without any product chart; V2 refuses to invent a size
+  ---
+  duration_ms: 0.350598
+  type: 'test'
+  ...
+# MAT_EVIDENCE {"rmsMm":0.3044223157411531,"holdoutMm":1.3124853112668287,"checkLine":267.0134996651879}
+# MAT_GARMENT {"flatChest":200.0066551753515,"length":280.0604126631713,"truth":{"flatChest":200,"length":280,"shoulder":190,"sleeve":80,"sleeveOpening":80,"hem":200,"neck":90,"armhole":100.12492197250393}}
+# Subtest: Mat: four markers detected in a rendered photo, hold-out error small, tape check applied
+ok 30 - Mat: four markers detected in a rendered photo, hold-out error small, tape check applied
+  ---
+  duration_ms: 5634.123121
+  type: 'test'
+  ...
+# Subtest: Mat: a missing or covered marker is reported; two markers are refused
+ok 31 - Mat: a missing or covered marker is reported; two markers are refused
+  ---
+  duration_ms: 4762.353778
+  type: 'test'
+  ...
+# Subtest: Mat: tee on the mat is measured automatically through the marker calibration
+ok 32 - Mat: tee on the mat is measured automatically through the marker calibration
+  ---
+  duration_ms: 4921.216501
+  type: 'test'
+  ...
+# Subtest: T01 favourite 34x46: M wins in all six row orders, L rejected for length
+ok 33 - T01 favourite 34x46: M wins in all six row orders, L rejected for length
+  ---
+  duration_ms: 2.025719
+  type: 'test'
+  ...
+# Subtest: T01 original V1 first-acceptable behaviour fails (picks L when L is listed first)
+ok 34 - T01 original V1 first-acceptable behaviour fails (picks L when L is listed first)
+  ---
+  duration_ms: 0.256068
+  type: 'test'
+  ...
+# Subtest: T02 only L available gives no_match; M and N compared; ties; missing length cannot win
+ok 35 - T02 only L available gives no_match; M and N compared; ties; missing length cannot win
+  ---
+  duration_ms: 1.566096
+  type: 'test'
+  ...
+# Subtest: T03 body 88 cm + 12 cm ease -> flat 50; circumference 100 agrees; body range 86-90 accepts 88 directly
+ok 36 - T03 body 88 cm + 12 cm ease -> flat 50; circumference 100 agrees; body range 86-90 accepts 88 directly
+  ---
+  duration_ms: 0.632782
+  type: 'test'
+  ...
+# Subtest: T03 units and invalid input
+ok 37 - T03 units and invalid input
+  ---
+  duration_ms: 1.318606
+  type: 'test'
+  ...
+# Subtest: T04 favourite 34 vs shop 35: +1 cm flat, +2 cm around; missing SKU; conventions; chest-only; merchant tolerance
+ok 38 - T04 favourite 34 vs shop 35: +1 cm flat, +2 cm around; missing SKU; conventions; chest-only; merchant tolerance
+  ---
+  duration_ms: 0.257348
+  type: 'test'
+  ...
+# Subtest: Uncertainty: a wide interval that changes the winner asks for a tape check
+ok 39 - Uncertainty: a wide interval that changes the winner asks for a tape check
+  ---
+  duration_ms: 0.331447
+  type: 'test'
+  ...
+# Subtest: Body range: chest and height disagree -> explain both
+ok 40 - Body range: chest and height disagree -> explain both
+  ---
+  duration_ms: 0.229679
+  type: 'test'
+  ...
+# Subtest: Favourite against a body-range chart is refused, not guessed
+ok 41 - Favourite against a body-range chart is refused, not guessed
+  ---
+  duration_ms: 0.248364
+  type: 'test'
+  ...
+# Subtest: T07 delayed results from an older photo, person or revision are dropped
+ok 42 - T07 delayed results from an older photo, person or revision are dropped
+  ---
+  duration_ms: 5.750618
+  type: 'test'
+  ...
+# Subtest: T07 replacing the side photo, changing height or switching person clears what depends on it
+ok 43 - T07 replacing the side photo, changing height or switching person clears what depends on it
+  ---
+  duration_ms: 0.440266
+  type: 'test'
+  ...
+# Subtest: T07 switching from shirt to body target, language and units keep valid work
+ok 44 - T07 switching from shirt to body target, language and units keep valid work
+  ---
+  duration_ms: 0.25852
+  type: 'test'
+  ...
+# Subtest: T07 undo calibration and adjusting a landmark recompute the measurement
+ok 45 - T07 undo calibration and adjusting a landmark recompute the measurement
+  ---
+  duration_ms: 3.413732
+  type: 'test'
+  ...
+# Subtest: T08 CSV: Chinese text, quoted commas, decimal comma, BOM, doubled quotes
+ok 46 - T08 CSV: Chinese text, quoted commas, decimal comma, BOM, doubled quotes
+  ---
+  duration_ms: 7.814301
+  type: 'test'
+  ...
+# Subtest: T08 CSV: field-level errors for malformed charts
+ok 47 - T08 CSV: field-level errors for malformed charts
+  ---
+  duration_ms: 0.913104
+  type: 'test'
+  ...
+# Subtest: T08 CSV export neutralises spreadsheet formulas
+ok 48 - T08 CSV export neutralises spreadsheet formulas
+  ---
+  duration_ms: 0.228703
+  type: 'test'
+  ...
+# Subtest: T08 link round trip: exact confirmed chart, nothing private
+ok 49 - T08 link round trip: exact confirmed chart, nothing private
+  ---
+  duration_ms: 55.784675
+  type: 'test'
+  ...
+# Subtest: T08 malformed links fail with a reason
+ok 50 - T08 malformed links fail with a reason
+  ---
+  duration_ms: 1.212238
+  type: 'test'
+  ...
+# Subtest: T08 large charts are flagged for JSON transfer instead of a link
+ok 51 - T08 large charts are flagged for JSON transfer instead of a link
+  ---
+  duration_ms: 3.538934
+  type: 'test'
+  ...
+# Subtest: T09-saved: nothing is kept until saving is turned on; photos are refused; delete one and all
+ok 52 - T09-saved: nothing is kept until saving is turned on; photos are refused; delete one and all
+  ---
+  duration_ms: 3.694784
+  type: 'test'
+  ...
+# Subtest: T09-saved: export and restore validate the file and skip bad entries
+ok 53 - T09-saved: export and restore validate the file and skip bad entries
+  ---
+  duration_ms: 1.440515
+  type: 'test'
+  ...
+# Subtest: T09-saved: private mode and full storage fail with a code, not a crash
+ok 54 - T09-saved: private mode and full storage fail with a code, not a crash
+  ---
+  duration_ms: 3.159864
+  type: 'test'
+  ...
+# Subtest: validation: empty template prints "No validation data"
+ok 55 - validation: empty template prints "No validation data"
+  ---
+  duration_ms: 42.158604
+  type: 'test'
+  ...
+# Subtest: validation: statistics come only from the rows given
+ok 56 - validation: statistics come only from the rows given
+  ---
+  duration_ms: 40.191354
+  type: 'test'
+  ...
+1..56
+# tests 56
+# suites 0
+# pass 56
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 36381.735421

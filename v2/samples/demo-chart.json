@@ -1,0 +1,48 @@
+{
+ "schema": "fitscan.chart/1",
+ "demo": true,
+ "note": "Demo data for testing only. Not a real shop or product.",
+ "merchant": "Demo shop (example)",
+ "sku": "DEMO-TEE",
+ "colour": "Navy",
+ "cut": "set_in_short",
+ "revision": 1,
+ "source": "demo",
+ "originalUnit": "cm",
+ "chartType": "flat_garment",
+ "conventions": {
+  "flatChest": "flat_chest.below_underarm_10mm",
+  "length": "body_length.hsp_to_hem"
+ },
+ "tolerance": {
+  "flatChest": 10,
+  "length": 20
+ },
+ "verifiedAt": null,
+ "sizes": [
+  {
+   "id": "demo-s",
+   "label": "S",
+   "values": {
+    "flatChest": 460,
+    "length": 660
+   }
+  },
+  {
+   "id": "demo-m",
+   "label": "M",
+   "values": {
+    "flatChest": 500,
+    "length": 700
+   }
+  },
+  {
+   "id": "demo-l",
+   "label": "L",
+   "values": {
+    "flatChest": 540,
+    "length": 730
+   }
+  }
+ ]
+}

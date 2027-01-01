@@ -1,0 +1,254 @@
+{
+ "ranAt": "2027-01-01T07:28:39.638Z",
+ "environment": {
+  "browser": "Chromium 131 (headless, @sparticuz/chromium), SwiftShader WebGL",
+  "node": "v22.24.0",
+  "os": "linux"
+ },
+ "command": "node tests/browser/run.mjs",
+ "counts": {
+  "pass": 13,
+  "fail": 0,
+  "skipped": 1
+ },
+ "results": [
+  {
+   "id": "T11a",
+   "name": "Favourite tee photo > review > shop sizes > match",
+   "status": "pass",
+   "ms": 3541,
+   "evidence": {
+    "measured": {
+     "Flat chest": {
+      "value": "50 cm",
+      "status": "Detected"
+     },
+     "Length": {
+      "value": "70 cm",
+      "status": "Detected"
+     },
+     "Shoulder span": {
+      "value": "46.2 cm",
+      "status": "Suggested, please check"
+     },
+     "Sleeve length": {
+      "value": "20 cm",
+      "status": "Suggested, please check"
+     },
+     "Sleeve opening": {
+      "value": "16.4 cm",
+      "status": "Suggested, please check"
+     },
+     "Hem width": {
+      "value": "50 cm",
+      "status": "Detected"
+     },
+     "Neck width": {
+      "value": "19.2 cm",
+      "status": "Suggested, please check"
+     },
+     "Straight armhole": {
+      "value": "21.3 cm",
+      "status": "Suggested, please check"
+     },
+     "Waist width": {
+      "value": "—",
+      "status": "Not measured"
+     }
+    },
+    "verdict": "BEST SUPPORTED CHOICE | M |  | M matches your favourite tee.",
+    "truth": {
+     "flatChest": 500,
+     "length": 700,
+     "shoulder": 460,
+     "sleeve": 200,
+     "sleeveOpening": 170,
+     "hem": 500,
+     "neck": 190,
+     "armhole": 205.97329924045982
+    }
+   }
+  },
+  {
+   "id": "T11b",
+   "name": "Body front + side > review > comparison",
+   "status": "pass",
+   "ms": 3126,
+   "evidence": {
+    "chestEstimateCm": 67.2,
+    "syntheticTruthCm": "67.0-68.5 (model girth near chest level)",
+    "verdict": "BEST SUPPORTED CHOICE | 130 |  | 130 gives 10.8 cm of room around the chest."
+   }
+  },
+  {
+   "id": "T11b-neg",
+   "name": "Side photo with the arm covering the chest is refused",
+   "status": "pass",
+   "ms": 2200,
+   "evidence": {
+    "shown": "‹ Back\nCheck the side photo\nThis photo cannot be used yet\nNo person was found.\nRetake photoUse a tape measure instead"
+   }
+  },
+  {
+   "id": "T11c",
+   "name": "Merchant > sizes > save > link and QR > shopper on a clean browser",
+   "status": "pass",
+   "ms": 2206,
+   "evidence": {
+    "linkLength": 360,
+    "verdict": "BEST SUPPORTED CHOICE | 120 |  | 120 matches your favourite tee.",
+    "table": "All sizes | Size\tLaid flat\tAround\tLength\tStatus | 110\t−2 cm\t−4 cm\t−3 cm\tFlat chest too small | 120\t0 cm\t0 cm\t0 cm\tBest | 130\t+2 cm\t+4 cm\t+3 cm\tFlat chest too big",
+    "fragmentStartsWith": "chart=c1.z.j"
+   }
+  },
+  {
+   "id": "T12",
+   "name": "Automatic, corrected and manual outcomes are counted separately",
+   "status": "pass",
+   "ms": 2364,
+   "evidence": {
+    "methodsPerField": {
+     "flatChest": "corrected",
+     "length": "automatic",
+     "shoulder": "automatic_suggested",
+     "sleeve": "automatic_suggested",
+     "sleeveOpening": "automatic_suggested",
+     "hem": "automatic",
+     "neck": "automatic_suggested",
+     "armhole": "automatic_suggested",
+     "waist": "manual_points"
+    },
+    "counts": {
+     "automatic": 2,
+     "automatic_suggested": 5,
+     "corrected": 1,
+     "manual_points": 1,
+     "none": 0
+    },
+    "note": "Hand-placed points are never counted as detection success."
+   }
+  },
+  {
+   "id": "T10a",
+   "name": "Camera: no camera or denied shows recovery steps and the gallery still works",
+   "status": "pass",
+   "ms": 2132,
+   "evidence": {
+    "message": "No camera was found. | Choose a photo from the gallery or computer.",
+    "liveTracks": 0
+   }
+  },
+  {
+   "id": "T10b",
+   "name": "Oversized file, unsupported HEIC and non-photo files are refused with a reason",
+   "status": "pass",
+   "ms": 4140,
+   "evidence": {
+    "messages": [
+     "That photo is larger than 40 MB.",
+     "This browser cannot open HEIC photos. On iPhone use Safari, or set Camera > Formats > Most Compatible.",
+     "That file could not be opened as a photo."
+    ]
+   }
+  },
+  {
+   "id": "T10c",
+   "name": "Body model fails to load: manual entry offered, no crash",
+   "status": "pass",
+   "ms": 736,
+   "evidence": {
+    "shown": "The body finder could not start. + tape option"
+   }
+  },
+  {
+   "id": "T10d",
+   "name": "20 photo/reset cycles: no errors, memory returns, no photo kept",
+   "status": "pass",
+   "ms": 6212,
+   "evidence": {
+    "heapBeforeMB": 10,
+    "heapAfterMB": 10,
+    "storage": {
+     "ls": [],
+     "caches": [
+      "fitscan-v2-2027-01-01a"
+     ],
+     "idb": []
+    }
+   }
+  },
+  {
+   "id": "T10e",
+   "name": "Offline after first use; V1 worker already controlling the origin; V1 unchanged",
+   "status": "pass",
+   "ms": 10871,
+   "evidence": {
+    "v1Title": "Fit Scan",
+    "v1Scopes": [
+     "http://localhost:37215/"
+    ],
+    "scopesAfter": [
+     "http://localhost:37215/",
+     "http://localhost:37215/v2/"
+    ],
+    "v2Controller": "http://localhost:37215/v2/sw.js",
+    "caches": [
+     "fitscan-2027-01-01a",
+     "fitscan-v2-2027-01-01a"
+    ],
+    "v2FilesCachedByV1Worker": 35,
+    "offlineV2Home": "Find the T-shirt size that fits",
+    "v1TitleOffline": "Fit Scan",
+    "firstVisitOffline": "not available offline on first visit",
+    "knownRisk": "V1 sw.js deletes every cache that is not its own when V1 updates; V2 then reloads from the network. A proposed root patch is in docs/proposed-root-sw.patch (not applied)."
+   }
+  },
+  {
+   "id": "T09a",
+   "name": "Widths 320-1280, landscape and 200% zoom: no sideways scroll, targets at least 44 px, text at least 16 px in fields",
+   "status": "pass",
+   "ms": 49381,
+   "evidence": {
+    "checked": 120,
+    "problems": 0
+   }
+  },
+  {
+   "id": "T09b",
+   "name": "Keyboard: Tab reaches the main actions in order; the photo editor moves points with arrow keys",
+   "status": "pass",
+   "ms": 172,
+   "evidence": {
+    "tabOrder": [
+     "Measure a T-shirtPhoto of a te",
+     "Find my sizeFront and side pho",
+     "I run a shop",
+     "Enter measurements",
+     "Try the demo with sample sizes",
+     "Open the previous Fit Scan (V1",
+     "Home",
+     "Compare",
+     "Saved"
+    ]
+   }
+  },
+  {
+   "id": "T09c",
+   "name": "WebKit and physical iPhone Safari",
+   "status": "skipped",
+   "reason": "Playwright WebKit is not installed in this environment and no physical iPhone is attached. Emulated WebKit would not count as iPhone Safari anyway."
+  },
+  {
+   "id": "T10f",
+   "name": "Network: every request stays on this origin and carries no query data",
+   "status": "pass",
+   "ms": 26,
+   "evidence": {
+    "requests": 1260,
+    "otherOrigins": 0,
+    "requestsWithQuery": 0,
+    "serverSawFragment": false
+   }
+  }
+ ]
+}

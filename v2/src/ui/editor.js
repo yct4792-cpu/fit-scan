@@ -14,7 +14,7 @@ const STYLE = {
 
 /**
  * opts: image (canvas), handles(): [{ id, p:[x,y], kind, label }], segments(): [{ a, b, kind, label }],
- * onMove(id, p), onEnd(id), onTap(p) for placing points, overlay(ctx, view) extra drawing, ariaLabel
+ * onMove(id, p), onEnd(id), onTap(p) for placing points, tapMode() true while placing (taps never grab a handle), overlay(ctx, view) extra drawing, ariaLabel
  */
 export function createEditor(opts) {
   const stage = h('div', { class: 'stage', role: 'application', 'aria-label': opts.ariaLabel || 'Photo' });
@@ -78,7 +78,7 @@ export function createEditor(opts) {
   stage.addEventListener('pointerdown', e => {
     stage.setPointerCapture(e.pointerId); pointers.set(e.pointerId, local(e));
     if (pointers.size === 2) { const [a, b] = [...pointers.values()]; pinch = { d: Math.hypot(a[0] - b[0], a[1] - b[1]), z: view.zoom, mid: [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2] }; drag = null; return; }
-    const sp = local(e), hd = hit(sp);
+    const sp = local(e), hd = opts.tapMode && opts.tapMode() ? null : hit(sp); // while placing new points a tap always places
     if (hd && !hd.fixed) { selected = hd.id; const ip = view.toImage(sp); drag = { id: hd.id, off: [hd.p[0] - ip[0], hd.p[1] - ip[1]], p: hd.p.slice(), moved: false }; }
     else drag = { id: null, last: sp, start: sp, moved: false };
     draw();

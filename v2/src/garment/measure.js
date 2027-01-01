@@ -41,7 +41,8 @@ export function measureAll(points, H, axis = [0, 1]) {
     else if (m.mode === 'parallel') v = Math.abs(d[0] * axis[0] + d[1] * axis[1]);
     else v = Math.hypot(d[0], d[1]);
     if (!Number.isFinite(v)) { out[m.key] = { valueMm: null, method: null, status: 'unavailable' }; continue; }
-    const method = p.status === 'detected' ? 'automatic' : p.status === 'corrected' ? 'corrected' : 'manual_points';
+    // 'automatic_suggested': proposed by the finder from the outline alone (no seam visible) and accepted unchanged by the person.
+    const method = p.status === 'detected' ? 'automatic' : p.status === 'suggested' ? 'automatic_suggested' : p.status === 'corrected' ? 'corrected' : 'manual_points';
     out[m.key] = { valueMm: v, method, status: p.status, metricA: A, metricB: B, def: m.def };
   }
   return out;

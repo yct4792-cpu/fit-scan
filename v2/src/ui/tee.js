@@ -215,6 +215,7 @@ function review(render) {
     segments: () => Object.entries(st.points).filter(([, p]) => p && p.a && p.b && p.status !== 'unavailable').map(([k, p]) => ({ a: p.a, b: p.b, kind: k === selectedKey ? 'detected' : p.status === 'suggested' ? 'suggested' : 'manual', label: k === selectedKey ? t('f_' + k) : null })),
     onMove: (id, p) => { const [k, w] = id.split(':'); const cur = st.points[k]; if (!cur) return; cur[w] = p; selectedKey = k; },
     onEnd: id => { const [k, w] = id.split(':'); const p = st.points[k]; const val = p[w]; p[w] = p['_' + w] || val; S.teeMovePoint(ctx.state, k, w, val); render(); },
+    tapMode: () => !!placing,
     onTap: p => { if (!placing) return; placing.pts.push(p); if (placing.pts.length === 2) { S.teeSetPair(ctx.state, placing.key, placing.pts[0], placing.pts[1], 'manual'); selectedKey = placing.key; placing = null; } render(); },
     overlay: (c, view) => { if (!H) return; const q = st.quad; if (!q) return; c.strokeStyle = '#ffffff88'; c.lineWidth = 1.5 * view.dpr; c.setLineDash([4 * view.dpr, 4 * view.dpr]); c.beginPath(); q.forEach((p, i) => { const s = view.toBacking(p); i ? c.lineTo(s[0], s[1]) : c.moveTo(s[0], s[1]); }); c.closePath(); c.stroke(); c.setLineDash([]); }
   });

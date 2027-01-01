@@ -1,0 +1,3 @@
+﻿merchant,sku,colour,cut,chart_type,unit,size_label,flat_chest,length,shoulder,sleeve,sleeve_opening,hem,neck,armhole,waist,chest_min,chest_max,height_min,height_max,tolerance_flat_chest,tolerance_length,chest_definition,length_definition,samples,spread_flat_chest
+Demo shop (example),DEMO-TEE,Navy,set_in_short,flat_garment,cm,S,46,66,,,,,,,,,,,,1,2,flat_chest.below_underarm_10mm,body_length.hsp_to_hem,,
+Demo shop (example),DEMO-TEE,Navy,set_in_short,flat_garment,cm,M,50,70,,,,,,,,,,,,1,2,flat_chest.below_underarm_10mm,body_length.hsp_to_hem,,

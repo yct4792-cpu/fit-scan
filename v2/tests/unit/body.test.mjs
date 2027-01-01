@@ -44,3 +44,12 @@ test('T06 hair allowance is explicit and changes the scale by (H + hair) / H', (
 test('Child results are marked exploratory', () => {
   assert.equal(combineViews(ok('front'), ok('side'), { heightMm: 1300, subject: 'child' }).exploratory, true);
 });
+
+test('T06 duplicate check: the same photo twice is caught, two different photos of one scene are not', async () => {
+  const { thumb, nearlySame } = await import('../../src/body/measure.js');
+  const img = (shift) => { const w = 64, h = 64, d = new Float32Array(w * h); for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) d[y * w + x] = 200 - (Math.abs(x - 32 - shift) < 8 && y > 10 ? 150 : 0); return { width: w, height: h, data: d }; };
+  assert.equal(nearlySame(thumb(img(0)), thumb(img(0))), true);
+  const noisy = img(0); noisy.data = noisy.data.map(v => v + (Math.random() - 0.5) * 4);
+  assert.equal(nearlySame(thumb(img(0)), thumb(noisy)), true);
+  assert.equal(nearlySame(thumb(img(0)), thumb(img(5))), false);
+});

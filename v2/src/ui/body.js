@@ -3,7 +3,7 @@ import { h, svg, clear, announce } from './dom.js';
 import { ctx, t, nav, fmtU, unitText } from './ctx.js';
 import { art } from './art.js';
 import * as S from '../core/session.js';
-import { analyzeView, combineViews, dHash, CHEST_FRACTION } from '../body/measure.js';
+import { analyzeView, combineViews, thumb, CHEST_FRACTION } from '../body/measure.js';
 import { decodeFile, fromSource, releaseImage } from '../capture/image.js';
 import { createEditor } from './editor.js';
 import { openCaptureScreen } from './camera-screen.js';
@@ -34,13 +34,13 @@ function setup(render) {
   const el = h('div', {}, back(() => nav('home')), h('h1', {}, t('bodyTitle')), h('p', { class: 'sub' }, t('bodySub')));
   el.append(h('h2', {}, t('whoMeasured')), h('div', { class: 'seg', role: 'group' }, [['adult', t('adult')], ['child', t('childGuardian')]].map(([v, l]) => h('button', { 'aria-pressed': String(b.subject === v), onclick: () => { if (b.subject !== v) { release(); S.bodySwitchSubject(ctx.state, v); } render(); } }, l))));
   if (b.subject === 'child') el.append(h('div', { class: 'note warn' }, h('b', {}, t('childNoteTitle')), t('childNote'), h('div', { class: 'row', style: { marginTop: '8px' } }, h('button', { onclick: () => nav('tee') }, t('actTee')), h('button', { onclick: () => nav('manual') }, t('actManual')))));
-  el.append(h('label', { for: 'bh' }, t('heightLabel')), h('div', { class: 'inputunit' }, h('input', { id: 'bh', inputmode: 'decimal', value: b.heightMm ? +(b.heightMm / (ctx.state.unit === 'in' ? 25.4 : 10)).toFixed(1) : '' }), h('span', {}, unitText())), h('div', { id: 'bh-err', class: 'small', role: 'alert' }), h('p', { class: 'small' }, t('heightHelp')));
+  el.append(h('label', { for: 'bh' }, t('heightLabel')), h('div', { class: 'inputunit' }, h('input', { id: 'bh', inputmode: 'decimal', value: b.heightText ?? (b.heightMm ? +(b.heightMm / (ctx.state.unit === 'in' ? 25.4 : 10)).toFixed(1) : ''), oninput: e => { b.heightText = e.target.value; } }), h('span', {}, unitText())), h('div', { id: 'bh-err', class: 'small', role: 'alert' }), h('p', { class: 'small' }, t('heightHelp')));
   el.append(h('h2', {}, t('fitWanted')), h('p', { class: 'small' }, t('easeAssumption')));
   const fits = h('div', { class: 'stack' });
   for (const k of Object.keys(EASE_PRESETS)) { if (k === 'growing' && b.subject !== 'child') continue; fits.append(h('button', { 'aria-pressed': String(b.fit === k), class: b.fit === k ? 'primary' : '', style: { width: '100%', justifyContent: 'space-between' }, onclick: () => { b.fit = k; b.revision++; render(); } }, h('span', {}, t('fit_' + k)), h('span', { class: 'small', style: { color: 'inherit' } }, t('easeRange', { a: fmtU(EASE_PRESETS[k].minMm), b: fmtU(EASE_PRESETS[k].maxMm) })))); }
   el.append(fits);
-  el.append(h('label', { for: 'bpl' }, t('b_prefLen') + ' ' + t('optional')), h('div', { class: 'inputunit' }, h('input', { id: 'bpl', inputmode: 'decimal', value: b.preferredLengthMm ? +(b.preferredLengthMm / (ctx.state.unit === 'in' ? 25.4 : 10)).toFixed(1) : '' }), h('span', {}, unitText())), h('div', { id: 'bpl-err', class: 'small', role: 'alert' }), h('p', { class: 'small' }, t('prefLenHelp')));
-  const fitted = h('input', { type: 'checkbox', id: 'fitted', checked: b.fitted === true });
+  el.append(h('label', { for: 'bpl' }, t('b_prefLen') + ' ' + t('optional')), h('div', { class: 'inputunit' }, h('input', { id: 'bpl', inputmode: 'decimal', value: b.prefText ?? (b.preferredLengthMm ? +(b.preferredLengthMm / (ctx.state.unit === 'in' ? 25.4 : 10)).toFixed(1) : ''), oninput: e => { b.prefText = e.target.value; } }), h('span', {}, unitText())), h('div', { id: 'bpl-err', class: 'small', role: 'alert' }), h('p', { class: 'small' }, t('prefLenHelp')));
+  const fitted = h('input', { type: 'checkbox', id: 'fitted', checked: b.fitted === true || b.fittedDraft === true, onchange: e => { b.fittedDraft = e.target.checked; } });
   el.append(h('label', { style: { display: 'flex', gap: '10px', alignItems: 'center', minHeight: '44px' } }, fitted, t('fittedConfirm')));
   el.append(h('h2', {}, t('howToBody')), h('ol', {}, ['btip1', 'btip2', 'btip3', 'btip4', 'btip5'].map(k => h('li', {}, t(k)))));
   el.append(h('button', { class: 'primary', style: { width: '100%', marginTop: '12px' }, onclick: () => {
@@ -88,7 +88,7 @@ async function analyse(view, img, render) {
   if (view === 'front' && pose.lm) { try { const { hairMask } = await import('../body/pose.js'); hair = await hairMask(img.canvas, pose.lm); } catch { hair = null; } }
   if (!S.isCurrent(ctx.state, tok)) return;
   if (shots[view]) releaseImage(shots[view].img);
-  shots[view] = { img, pose, analysis, hash: dHash(g), hair };
+  shots[view] = { img, pose, analysis, hash: thumb(g), hair };
   S.bodyAcceptAnalysis(ctx.state, tok, view, { ok: analysis.ok, problems: analysis.problems });
   nav('body', { step: 'review', view }, { confirmLeave: false });
 }

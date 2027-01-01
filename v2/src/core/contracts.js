@@ -4,7 +4,7 @@ import { GARMENT_DEFS, BODY_DEFS } from '../garment/defs.js';
 
 export const SCHEMA_CHART = 'fitscan.chart/1';
 export const SCHEMA_PROFILE = 'fitscan.profile/1';
-export const METHODS = ['tape', 'manual_points', 'automatic', 'corrected', 'derived'];
+export const METHODS = ['tape', 'manual_points', 'automatic', 'automatic_suggested', 'corrected', 'derived'];
 export const VIEWS = ['flat_front', 'flat_back', 'body_front', 'body_side', 'none'];
 export const CHART_TYPES = ['body_range', 'flat_garment', 'garment_circumference'];
 export const SOURCES = ['scan', 'manual', 'csv', 'json', 'ocr', 'demo', 'link'];
