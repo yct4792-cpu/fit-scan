@@ -1,0 +1,401 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fit Scan</title>
+<meta name="claude:search" content="A free page that reads a 3D body scan made with an iPhone LiDAR scanning app and measures height, chest, waist, hip and shirt length like a tape measure. It can guide measuring with Apple's Measure app, and it can also measure from a turn-around video or a front and a side photo taken with the phone camera. It suggests a children's t-shirt size and checks a shop's own size chart. A bold blue 3D viewer shows the body with yellow tape rings. Also called a body measurement app or kids clothing size finder.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="theme-color" content="#007aff">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Fit Scan">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Figtree:wght@400;600;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f141c);--ink:light-dark(#14202c,#eef2f7);--soft:light-dark(#5a6878,#a9b6c6);--line:light-dark(#dfe5ec,#2a3442);--card:light-dark(#f5f7fa,#171f2a);--blue:#1f43d6;--blue2:light-dark(#1f43d6,#5b7cff);--tape:#ffd23f;--warn:light-dark(#9a4b00,#ffb766);--warnbg:light-dark(#fff3e3,#2e2214);--good:light-dark(#0b7a3b,#5fd38d);--bad:light-dark(#b3261e,#ff8a80)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Figtree,system-ui,-apple-system,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Fredoka,Figtree,sans-serif;font-weight:600;line-height:1.1;margin:0}
+h1{font-size:clamp(32px,7vw,48px)}h2{font-size:clamp(24px,5vw,32px);margin-bottom:12px}h3{font-size:19px}
+a{color:var(--blue2)}
+button,select,input{font:inherit}
+button{min-height:44px;border-radius:12px;border:0;padding:0 18px;cursor:pointer;font-weight:700}
+button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid var(--tape);outline-offset:2px}
+input,select{font-size:16px;min-height:44px;border:1px solid var(--line);border-radius:10px;padding:0 10px;background:var(--bg);color:var(--ink);width:100%}
+.wrap{max-width:1240px;margin:0 auto;padding:0 16px}
+header{background:var(--blue);color:#fff}
+header .wrap{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-top:14px;padding-bottom:6px}
+header p{margin:2px 0 0;color:#dfe6ff;font-size:15px}
+#lang{background:rgba(255,255,255,.14);color:#fff;min-width:64px;flex:none;white-space:nowrap}
+.stage{background:var(--blue);color:#fff;padding-bottom:18px}
+.view{position:relative;height:min(56vh,560px);min-height:340px;border-radius:20px;overflow:hidden;background:radial-gradient(ellipse at 50% 35%,#3b5df0 0%,#1a36b4 70%)}
+#cv{width:100%;height:100%;display:block;touch-action:none}
+.tags{position:absolute;inset:0;pointer-events:none}
+.tag{position:absolute;transform:translate(8px,-50%);background:var(--tape);color:#14202c;font-size:13px;font-weight:700;padding:2px 8px;border-radius:999px;white-space:nowrap}
+.tag.b{background:#fff}
+.empty{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;text-align:center;padding:20px}
+.empty svg{width:120px;height:auto;opacity:.95}
+.empty p{margin:0;max-width:30em;color:#dfe6ff}
+.go{background:var(--tape);color:#14202c;font-size:17px}
+.ghost{background:rgba(255,255,255,.16);color:#fff}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+#status{margin:10px 0 0;color:#dfe6ff;min-height:1.5em}
+.tools{position:absolute;right:10px;bottom:10px;display:flex;gap:8px}
+.tools button{min-height:40px;padding:0 12px;background:rgba(10,20,60,.55);color:#fff;font-weight:600}
+section{padding:28px 0}
+.size{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;align-items:stretch}
+@media(max-width:760px){.size{grid-template-columns:minmax(0,1fr)}}
+.big{background:var(--tape);color:#14202c;border-radius:20px;padding:20px}
+.big .lbl{font-weight:700;font-size:15px}
+.big .val{font-family:Fredoka,sans-serif;font-size:clamp(40px,9vw,60px);line-height:1;margin:6px 0}
+.big ul{margin:10px 0 0;padding-left:18px}
+.meas{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px}
+.m{background:var(--card);border-radius:14px;padding:12px 14px;border:1px solid var(--line)}
+.m b{display:block;font-size:26px;font-family:Fredoka,sans-serif;font-weight:600}
+.m span{color:var(--soft);font-size:14px}
+.m i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;background:var(--tape);border:1px solid #c9a200}
+.warn{background:var(--warnbg);color:var(--warn);border-radius:14px;padding:12px 14px;margin-top:12px;font-weight:600}
+.warn:empty{display:none}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px}
+.seg{display:inline-flex;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:3px;gap:3px;flex-wrap:wrap}
+.seg button{min-height:40px;background:transparent;color:var(--ink);font-weight:600;padding:0 14px}
+.seg button[aria-pressed=true]{background:var(--blue);color:#fff}
+table{border-collapse:collapse;width:100%}
+th,td{text-align:left;padding:8px 6px;border-bottom:1px solid var(--line);vertical-align:middle}
+th{font-size:14px;color:var(--soft);font-weight:600}
+.shop td input{width:58px;padding:0 6px}.shop td:first-child input{width:52px}.shop td:last-child{min-width:96px}.shop th,.shop td{padding:8px 3px}
+.ok{color:var(--good);font-weight:700}.no{color:var(--bad);font-weight:700}.mid{color:var(--warn);font-weight:700}
+.best td{background:light-dark(#fff8d6,#2b2810)}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:16px}
+label{display:block;font-weight:600;margin:10px 0 4px}
+input[type=range]{padding:0;border:0;accent-color:var(--blue2)}
+.steps{counter-reset:s;list-style:none;padding:0;margin:0;display:grid;gap:10px}
+.steps li{counter-increment:s;display:grid;grid-template-columns:40px minmax(0,1fr);gap:10px;align-items:start}
+.steps li::before{content:counter(s);width:36px;height:36px;border-radius:50%;background:var(--blue);color:#fff;display:grid;place-items:center;font-weight:700}
+.how{display:grid;grid-template-columns:minmax(0,1fr) 200px;gap:24px;align-items:start}
+@media(max-width:700px){.how{grid-template-columns:minmax(0,1fr)}.how svg{max-width:180px;margin:0 auto}}
+details{border-top:1px solid var(--line);padding:12px 0}
+summary{cursor:pointer;font-weight:700;font-size:18px;min-height:44px;display:flex;align-items:center}
+.note{color:var(--soft);font-size:14px}
+footer{background:var(--blue);color:#dfe6ff;padding:22px 0;font-size:14px}
+footer a{color:#fff}
+.scroll{overflow-x:auto}
+.shots{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;margin-top:14px}
+.shot{display:flex;flex-direction:column;gap:8px}
+.shot canvas{width:100%;height:auto;border-radius:12px;background:var(--bg);border:1px solid var(--line);display:none}
+.shot canvas.on{display:block}
+.tips{margin:10px 0;padding-left:20px;display:grid;gap:6px}
+.mline{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,220px);gap:10px;align-items:center;border-top:1px solid var(--line);padding:10px 0}
+@media(max-width:600px){.mline{grid-template-columns:minmax(0,1fr)}}
+.three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.mline p{margin:2px 0 0}
+.fitnow{background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:14px;margin-top:10px}
+
+/* ---------- easy mode, in the style of an iPhone app ---------- */
+#wiz{--g:light-dark(#f2f2f7,#000);--c:light-dark(#fff,#1c1c1e);--k:light-dark(#000,#fff);--s:light-dark(#6e6e73,#98989d);--a:light-dark(#007aff,#0a84ff);--l:light-dark(#d1d1d6,#38383a);
+  min-height:100vh;min-height:100dvh;background:var(--g);color:var(--k);font:17px/1.4 -apple-system,BlinkMacSystemFont,"SF Pro Text","Helvetica Neue",system-ui,sans-serif;display:flex;flex-direction:column}
+#wiz .top{display:flex;align-items:center;justify-content:space-between;padding:10px 16px 0;min-height:48px;max-width:560px;width:100%;margin:0 auto}
+#wiz .top button{background:none;color:var(--a);font-weight:400;font-size:17px;padding:0 4px;min-height:44px}
+#wiz .scr{flex:1;display:flex;flex-direction:column;max-width:560px;width:100%;margin:0 auto;padding:4px 20px 24px}
+#wiz h1{font:700 34px/1.12 -apple-system,BlinkMacSystemFont,"SF Pro Display",system-ui,sans-serif;letter-spacing:.2px;margin:6px 0 8px}
+#wiz .sub{color:var(--s);margin:0 0 18px}
+#wiz .art{display:flex;justify-content:center;margin:8px 0 18px}
+#wiz .art svg{width:min(62vw,240px);height:auto}
+#wiz .grow{flex:1}
+#wiz .primary{display:flex;align-items:center;justify-content:center;width:100%;min-height:52px;border-radius:14px;background:var(--a);color:#fff;font-size:17px;font-weight:600;border:0;cursor:pointer;margin-top:10px;text-align:center}
+#wiz .primary[disabled],#wiz .primary.off{opacity:.35;pointer-events:none}
+#wiz .plain{display:flex;align-items:center;justify-content:center;width:100%;min-height:48px;background:none;color:var(--a);font-size:17px;font-weight:400;border:0;margin-top:6px}
+#wiz .file{position:absolute;width:1px;height:1px;opacity:0;overflow:hidden}
+#wiz .big{display:flex;align-items:baseline;gap:8px;background:var(--c);border-radius:14px;padding:14px 18px}
+#wiz .big input{border:0;background:none;font:600 44px/1 -apple-system,system-ui,sans-serif;color:var(--k);min-height:60px;padding:0;width:100%}
+#wiz .big span{font-size:22px;color:var(--s)}
+#wiz .list{background:var(--c);border-radius:14px;overflow:hidden}
+#wiz .opt{display:flex;align-items:center;gap:14px;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid var(--l);padding:14px 16px;min-height:72px;color:var(--k);font-weight:400;border-radius:0}
+#wiz .opt:last-child{border-bottom:0}
+#wiz .opt .ic{flex:none;width:44px;height:44px;border-radius:11px;display:grid;place-items:center;background:var(--a);color:#fff}
+#wiz .opt .ic svg{width:26px;height:26px}
+#wiz .opt b{display:block;font-weight:600}
+#wiz .opt small{color:var(--s);font-size:15px}
+#wiz .opt .chev{margin-left:auto;color:var(--l);font-size:22px}
+#wiz .tag{display:inline-block;background:light-dark(#e5f0ff,#0a2a52);color:var(--a);font-size:13px;font-weight:600;border-radius:6px;padding:1px 7px;margin-left:6px;vertical-align:2px}
+#wiz ul.pts{list-style:none;margin:0;padding:0;background:var(--c);border-radius:14px}
+#wiz ul.pts li{display:flex;gap:12px;padding:12px 16px;border-bottom:1px solid var(--l)}
+#wiz ul.pts li:last-child{border-bottom:0}
+#wiz ul.pts li i{flex:none;font-style:normal;width:26px;height:26px;border-radius:50%;background:var(--a);color:#fff;display:grid;place-items:center;font-size:14px;font-weight:600}
+#wiz .ring{display:flex;flex-direction:column;align-items:center;gap:16px;margin:40px 0}
+#wiz .ring svg{width:150px;height:150px}
+#wiz .ring p{color:var(--s);text-align:center;margin:0}
+#wiz .size{background:var(--c);border-radius:20px;padding:22px 18px;text-align:center}
+#wiz .size .n{font:700 64px/1 -apple-system,system-ui,sans-serif;color:var(--a)}
+#wiz .size .a{font-size:20px;font-weight:600;margin-top:6px}
+#wiz .size .b{color:var(--s);margin-top:4px}
+#wiz .tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:12px}
+#wiz .tiles div{background:var(--c);border-radius:14px;padding:12px;text-align:center}
+#wiz .tiles small{display:block;color:var(--s);font-size:13px}
+#wiz .tiles b{font-size:20px;font-weight:600}
+#wiz .v3{position:relative;height:min(62vh,420px);border-radius:20px;overflow:hidden;background:radial-gradient(ellipse at 50% 30%,#1d2a4a,#0b1020);margin-bottom:12px}
+#wiz .v3 canvas{width:100%;height:100%;display:block;touch-action:pan-y}
+#wiz .v3 .tags{position:absolute;inset:0;pointer-events:none}
+#wiz .v3 .tg{position:absolute;transform:translate(6px,-50%);background:#ff9f0a;color:#000;font-size:13px;font-weight:600;padding:2px 8px;border-radius:999px;white-space:nowrap}
+#wiz .v3 .tg.l{transform:translate(calc(-100% - 6px),-50%);background:#fff}
+#wiz .v3 .tg.s{background:rgba(255,255,255,.85);font-size:12px}
+#wiz .v3 .tg.g{background:#34c759}
+#wiz .v3 .hint{position:absolute;right:12px;bottom:10px;color:#c7d2ea;font-size:13px}
+#wiz .size .lbl{color:var(--s);font-size:15px;font-weight:600}
+#wiz .lrs{margin-top:12px}
+#wiz .lr{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 16px;border-bottom:1px solid var(--l);min-height:52px}
+#wiz .lr:last-child{border-bottom:0}
+#wiz .lr .lv{font-weight:600;white-space:nowrap}
+#wiz .lr small{color:var(--s);font-weight:400;font-size:14px}
+#wiz .lr .sm{display:block}
+#wiz .step{display:flex;align-items:center;gap:10px;white-space:nowrap;flex:none}
+#wiz .step button{width:40px;height:36px;min-height:36px;border-radius:9px;background:var(--g);color:var(--a);font-size:22px;padding:0;font-weight:500}
+#wiz .h2{font-size:22px;font-weight:700;margin:22px 2px 10px;font-family:inherit}
+#wiz .pic canvas{width:100%;height:auto;border-radius:16px;display:block;background:var(--c)}
+#wiz .note2{color:var(--s);font-size:15px;margin:14px 2px 0}
+#wiz .err{color:light-dark(#c4001a,#ff6961);text-align:center}
+#wiz .two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+#wiz .two .big input{font-size:34px}
+#wiz label.cap{display:block;color:var(--s);font-size:15px;margin:14px 4px 6px}
+#wiz .card{background:var(--c);border:0}
+#wiz .card h2{display:none}
+#wiz .card>.note:first-of-type{display:none}
+#wiz .fitnow,#wiz.shirt .card>.row{display:none}
+#wiz .shop td input{width:100%}
+#wiz .scroll{margin:0 -6px}
+#wiz .card>.row{margin-top:0}
+.hidden{display:none!important}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+@media(max-width:600px){table{font-size:13px}}
+</style>
+</head>
+<body>
+<div id="wiz"></div>
+<div id="classic" class="hidden">
+<header><div class="wrap">
+  <div><h1>Fit Scan</h1><p data-t="sub">Scan your child with an iPhone, get the t-shirt size</p></div>
+  <div class="row"><button id="easy" data-t="easyMode" style="background:#fff;color:#1f43d6">Easy mode</button><button id="lang" aria-label="Language">中文</button></div>
+</div></header>
+
+<div class="stage"><div class="wrap">
+  <div class="view">
+    <canvas id="cv" aria-label="3D view of the scan"></canvas>
+    <div class="tags" id="tags"></div>
+    <div class="empty" id="empty">
+      <svg viewBox="0 0 120 150" aria-hidden="true"><g fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"><circle cx="60" cy="22" r="14"/><path d="M60 38v54M60 50l-30 30M60 50l30 30M60 92l-16 48M60 92l16 48"/></g><ellipse cx="60" cy="62" rx="22" ry="7" fill="none" stroke="#ffd23f" stroke-width="4"/></svg>
+      <div class="row" style="justify-content:center">
+        <button class="go" id="pick" data-t="load">Load a scan file</button>
+        <button class="go" id="videoGo" data-t="videoGo" style="background:#fff">Film him turning (no LiDAR)</button>
+        <button class="ghost" id="measGo" data-t="measGo">Use Apple's Measure app</button>
+        <button class="ghost" id="photoGo" data-t="photoGo">Use 2 photos instead</button>
+        <button class="ghost" id="demo" data-t="demo">Try a sample body</button>
+      </div>
+      <p data-t="files">OBJ, GLB, STL or PLY from a LiDAR scanning app. The scan stays on your phone.</p>
+    </div>
+    <div class="tools hidden" id="tools">
+      <button id="reload" data-t="another">Another scan</button>
+    </div>
+  </div>
+  <input type="file" id="file" class="hidden">
+  <p id="status" role="status"></p>
+</div></div>
+
+<main>
+<section id="measSec" class="hidden"><div class="wrap"><div class="card">
+  <h2 data-t="mHd">Measure app helper</h2>
+  <p class="note" data-t="mIntro">The Measure app is best at straight lines between two clear points, 0.5 to 3 metres away. These tricks give it clear points to hit on a child.</p>
+  <ul class="tips">
+    <li data-t="t1">Put small stickers or masking tape on his top first: both shoulder tips, the base of his neck at the side, and where the hem should end. Measure snaps to a visible mark far more easily than to skin.</li>
+    <li data-t="t2">For chest and waist, use two flat books or boxes as a caliper: hold one against each side, level with his armpits, and measure between the books. For depth, stand his back against a wall, hold a book flat on his chest, and measure from the wall to the book.</li>
+    <li data-t="t3">Hold the phone still, let the dot settle on the mark, then tap the plus button. Move slowly to the second mark.</li>
+    <li data-t="t4">Measure each line 3 times. The page uses the middle value and warns you if the 3 readings disagree.</li>
+  </ul>
+  <p class="note" data-t="mUnits">Type every number in cm.</p>
+    <div class="mline"><div><b data-t="m1"></b><p class="note" data-t="m1d"></p></div><div class="three"><input id="mHa" type="number" inputmode="decimal" step="0.1" aria-label="1"><input id="mHb" type="number" inputmode="decimal" step="0.1" aria-label="2"><input id="mHc" type="number" inputmode="decimal" step="0.1" aria-label="3"></div></div>
+    <div class="mline"><div><b data-t="m2"></b><p class="note" data-t="m2d"></p></div><div class="three"><input id="mSa" type="number" inputmode="decimal" step="0.1" aria-label="1"><input id="mSb" type="number" inputmode="decimal" step="0.1" aria-label="2"><input id="mSc" type="number" inputmode="decimal" step="0.1" aria-label="3"></div></div>
+    <div class="mline"><div><b data-t="m3"></b><p class="note" data-t="m3d"></p></div><div class="three"><input id="mLna" type="number" inputmode="decimal" step="0.1" aria-label="1"><input id="mLnb" type="number" inputmode="decimal" step="0.1" aria-label="2"><input id="mLnc" type="number" inputmode="decimal" step="0.1" aria-label="3"></div></div>
+    <div class="mline"><div><b data-t="m4"></b><p class="note" data-t="m4d"></p></div><div class="three"><input id="mCwa" type="number" inputmode="decimal" step="0.1" aria-label="1"><input id="mCwb" type="number" inputmode="decimal" step="0.1" aria-label="2"><input id="mCwc" type="number" inputmode="decimal" step="0.1" aria-label="3"></div></div>
+    <div class="mline"><div><b data-t="m5"></b><p class="note" data-t="m5d"></p></div><div class="three"><input id="mCda" type="number" inputmode="decimal" step="0.1" aria-label="1"><input id="mCdb" type="number" inputmode="decimal" step="0.1" aria-label="2"><input id="mCdc" type="number" inputmode="decimal" step="0.1" aria-label="3"></div></div>
+    <div class="mline"><div><b data-t="m6"></b><p class="note" data-t="m6d"></p></div><div class="three"><input id="mWwa" type="number" inputmode="decimal" step="0.1" aria-label="1"><input id="mWwb" type="number" inputmode="decimal" step="0.1" aria-label="2"><input id="mWwc" type="number" inputmode="decimal" step="0.1" aria-label="3"></div></div>
+    <div class="mline"><div><b data-t="m7"></b><p class="note" data-t="m7d"></p></div><div class="three"><input id="mWda" type="number" inputmode="decimal" step="0.1" aria-label="1"><input id="mWdb" type="number" inputmode="decimal" step="0.1" aria-label="2"><input id="mWdc" type="number" inputmode="decimal" step="0.1" aria-label="3"></div></div>
+  <div class="row" style="margin-top:14px"><button class="go" id="mGo2" data-t="mGo2" style="background:var(--blue);color:#fff">Work out his size</button></div>
+  <p class="note" id="mStatus" role="status"></p>
+</div></div></section>
+
+<section id="videoSec" class="hidden"><div class="wrap"><div class="card">
+  <h2 data-t="vH">Turn-around video scan</h2>
+  <p class="note" data-t="vP">The closest free way without LiDAR. The page looks at his outline from every side as he turns, and adds up the widths the way a tape goes round him, so it doesn't guess his shape.</p>
+  <ol class="steps" style="margin:12px 0">
+    <li><div data-t="v1">Prop the phone upright at his belly height, 2 to 3 metres away, so his whole body fits with space above his head and below his feet. A plain wall behind him helps.</div></li>
+    <li><div data-t="v2">Fitted top. Hands behind his head, elbows out, so his arms stay clear of his chest, waist and hips.</div></li>
+    <li><div data-t="v3">Start recording, then ask him to turn slowly on the spot, one full turn in about 10 to 15 seconds, with small steps. Keep the phone still.</div></li>
+  </ol>
+  <label for="vHt" data-t="pH">His real height in cm</label>
+  <input id="vHt" type="number" inputmode="decimal" min="60" max="200" step="0.5" placeholder="128" style="max-width:220px">
+  <div class="row" style="margin-top:14px">
+    <button class="go" id="vBtn" data-t="vBtn">Record or choose the video</button>
+  </div>
+  <input type="file" id="vFile" accept="video/*" class="hidden">
+  <div class="shots" style="grid-template-columns:minmax(0,1fr)"><div class="shot"><canvas id="vCv" width="10" height="10" style="max-width:360px"></canvas></div></div>
+  <p class="note" id="vStatus" role="status"></p>
+</div></div></section>
+
+<section id="photoSec" class="hidden"><div class="wrap"><div class="card">
+  <h2 data-t="phH">Photo scan with the iPhone camera</h2>
+  <p class="note" data-t="phP">Two photos and his real height. Rougher than a LiDAR scan, usually within 3 to 5 cm.</p>
+  <ol class="steps" style="margin:12px 0">
+    <li><div data-t="ph1">Stand him against a plain wall in a fitted top. Hold the phone upright at his belly height, 2 to 3 metres away, with space above his head and below his feet.</div></li>
+    <li><div data-t="ph2">Front photo: facing you, feet a little apart, arms out and down like the letter A.</div></li>
+    <li><div data-t="ph3">Side photo: same spot, turned a quarter turn, arms straight down by his sides.</div></li>
+  </ol>
+  <label for="pH" data-t="pH">His real height in cm</label>
+  <input id="pH" type="number" inputmode="decimal" min="60" max="200" step="0.5" placeholder="128" style="max-width:220px">
+  <div class="shots">
+    <div class="shot"><button class="go" id="pfBtn" data-t="pfBtn">Front photo</button><canvas id="pfCv" width="10" height="10"></canvas></div>
+    <div class="shot"><button class="go" id="psBtn" data-t="psBtn">Side photo</button><canvas id="psCv" width="10" height="10"></canvas></div>
+  </div>
+  <input type="file" id="pfFile" accept="image/*" class="hidden">
+  <input type="file" id="psFile" accept="image/*" class="hidden">
+  <div class="row" style="margin-top:14px"><button class="go" id="pGo" data-t="pGo" style="background:var(--blue);color:#fff">Measure the photos</button><button id="pClear" class="hidden" style="background:var(--bg);color:var(--ink);border:1px solid var(--line)" data-t="pClear">Start over</button></div>
+  <p class="note" data-t="pMore">For a closer number, take 3 pairs of photos. Each time you measure a new pair, the page keeps the middle value.</p>
+  <p class="note" id="pStatus" role="status"></p>
+</div></div></section>
+
+<section id="result" class="hidden"><div class="wrap">
+  <div class="size">
+    <div class="big">
+      <div class="lbl" data-t="best">Best t-shirt size</div>
+      <div class="val" id="bestSize">–</div>
+      <div id="bestSub"></div>
+      <ul id="bestList"></ul>
+    </div>
+    <div>
+      <div class="meas" id="meas"></div>
+      <div class="warn" id="warn"></div>
+    </div>
+  </div>
+  <div class="row" style="margin-top:14px">
+    <button class="go" id="copy" data-t="copy">Copy measurements</button>
+    <span class="note" id="copied"></span>
+  </div>
+</div></section>
+
+<section id="shopSec" style="padding-top:0"><div class="wrap"><div class="card">
+  <h2 data-t="shopH">Check the shop's own size chart</h2>
+  <p class="note" data-t="shopP">Shops cut differently. Type the garment sizes from the product page: chest width measured flat across, and length from the shoulder to the hem.</p>
+  <div class="fitnow">
+    <h3 data-t="nowH">Most exact: a t-shirt that fits him well now</h3>
+    <p class="note" data-t="nowP">Lay it flat and measure across the chest, 1 cm below the armholes, and from the shoulder at the collar down to the hem. Shop charts measure the same way, so this compares like with like.</p>
+    <div class="grid2" style="gap:10px">
+      <div><label for="nowC" data-t="nowC">His shirt: chest flat, cm</label><input id="nowC" type="number" inputmode="decimal" min="20" max="80" step="0.5"></div>
+      <div><label for="nowL" data-t="nowL">His shirt: length, cm</label><input id="nowL" type="number" inputmode="decimal" min="25" max="90" step="0.5"></div>
+    </div>
+  </div>
+  <div class="row" style="margin:14px 0 12px">
+    <span data-t="fitLike">He likes it</span>
+    <div class="seg" id="fit">
+      <button data-v="6" aria-pressed="false" data-t="slim">Close</button>
+      <button data-v="10" aria-pressed="true" data-t="regular">Regular</button>
+      <button data-v="16" aria-pressed="false" data-t="loose">Loose</button>
+    </div>
+  </div>
+  <div class="scroll"><table class="shop" id="shopT">
+    <thead><tr><th data-t="cSize">Size</th><th data-t="cChest">Chest flat, cm</th><th data-t="cLen">Length, cm</th><th data-t="cFit">Fit for him</th></tr></thead>
+    <tbody></tbody>
+  </table></div>
+  <p class="note" id="shopIdeal"></p>
+</div></div></section>
+
+<section id="adjSec" class="hidden" style="padding-top:0"><div class="wrap">
+  <details>
+    <summary data-t="adjH">Fix the scan if a number looks wrong</summary>
+    <div class="grid2">
+      <div>
+        <label data-t="upL">Which way is up</label>
+        <div class="seg" id="up">
+          <button data-v="y" aria-pressed="true">Y</button><button data-v="z" aria-pressed="false">Z</button><button data-v="x" aria-pressed="false">X</button><button data-v="flip" aria-pressed="false" data-t="flip">Upside down</button>
+        </div>
+        <label for="unit" data-t="unitL">Scan units</label>
+        <select id="unit"><option value="auto" data-t="auto">Find out by itself</option><option value="m">metres</option><option value="cm">centimetres</option><option value="mm">millimetres</option></select>
+        <label for="knownH" data-t="knownL">His real height in cm (optional, to correct the scale)</label>
+        <input id="knownH" type="number" inputmode="decimal" min="50" max="200" step="0.1" placeholder="128">
+      </div>
+      <div>
+        <label for="rad"><span data-t="radL">Body area around him</span>: <span id="radV"></span></label>
+        <input id="rad" type="range" min="25" max="110" step="1" value="60">
+        <label for="flo"><span data-t="floL">Floor level</span>: <span id="floV"></span></label>
+        <input id="flo" type="range" min="-5" max="5" step="0.5" value="0">
+        <label for="lvC"><span data-t="lvC">Chest tape height</span>: <span id="lvCV"></span></label>
+        <input id="lvC" type="range" min="0" max="200" step="0.5" value="0">
+        <label for="lvW"><span data-t="lvW">Waist tape height</span>: <span id="lvWV"></span></label>
+        <input id="lvW" type="range" min="0" max="200" step="0.5" value="0">
+        <label for="lvH"><span data-t="lvH">Hip tape height</span>: <span id="lvHV"></span></label>
+        <input id="lvH" type="range" min="0" max="200" step="0.5" value="0">
+      </div>
+    </div>
+    <div class="row" style="margin-top:12px"><button class="go" id="rerun" data-t="rerun">Measure again</button><button id="resetLv" style="background:var(--card);color:var(--ink);border:1px solid var(--line)" data-t="resetLv">Reset tape heights</button></div>
+  </details>
+</div></section>
+
+<section id="how"><div class="wrap how">
+  <div>
+    <h2 data-t="howH">How to scan him, free</h2>
+    <ol class="steps">
+      <li><div data-t="s1">Use an iPhone with LiDAR: the Pro models from iPhone 12 Pro onwards. Install a free scanning app such as 3d Scanner App, which saves OBJ, GLB, STL and PLY.</div></li>
+      <li><div data-t="s2">Dress him in a fitted vest or tight top, hair flat, no hat or jacket. Loose clothes make every number bigger.</div></li>
+      <li><div data-t="s3">Stand him on a clear floor, feet a little apart, arms held out and down like the letter A, so air shows under his arms. Ask him to keep still and breathe normally.</div></li>
+      <li><div data-t="s4">Walk slowly all the way round him at about one metre, moving the phone from head to feet. Get the top of his head and under his arms.</div></li>
+      <li><div data-t="s5">In the app, crop away the room if you can, then export as OBJ (or GLB, STL or PLY) and save it to Files.</div></li>
+      <li><div data-t="s6">Come back here, tap Load a scan file and pick it. Check the height against a wall mark; type his real height above if it's off.</div></li>
+    </ol>
+  </div>
+  <svg viewBox="0 0 200 300" role="img" aria-label="Child standing in an A pose with arms away from the body">
+    <rect x="0" y="0" width="200" height="300" rx="20" fill="#1f43d6"/>
+    <ellipse cx="100" cy="282" rx="70" ry="9" fill="#3b5df0"/>
+    <g fill="#fff"><circle cx="100" cy="46" r="22"/><path d="M78 76h44l8 62-6 30H76l-6-30z"/><path d="M84 166h14l-2 110h-14zM102 166h14l2 110h-14z"/></g>
+    <g stroke="#fff" stroke-width="13" stroke-linecap="round"><path d="M80 84 46 160M120 84l34 76"/></g>
+    <g fill="none" stroke="#ffd23f" stroke-width="4"><ellipse cx="100" cy="104" rx="28" ry="7"/><ellipse cx="100" cy="134" rx="26" ry="6"/></g>
+    <g fill="#ffd23f" font-family="Figtree,sans-serif" font-size="13" font-weight="700"><text x="150" y="108" data-t="svgC">chest</text><text x="146" y="139" data-t="svgW">waist</text></g>
+  </svg>
+</div></section>
+
+<section style="padding-top:0"><div class="wrap">
+  <details id="manual">
+    <summary data-t="manH">No scan? Type the numbers from a tape measure</summary>
+    <div class="grid2">
+      <div><label for="mH" data-t="mH">Height, cm</label><input id="mH" type="number" inputmode="decimal" min="60" max="200" step="0.5"></div>
+      <div><label for="mC" data-t="mC">Chest, cm (round, under the arms)</label><input id="mC" type="number" inputmode="decimal" min="40" max="130" step="0.5"></div>
+      <div><label for="mW" data-t="mW">Waist, cm (optional)</label><input id="mW" type="number" inputmode="decimal" min="40" max="130" step="0.5"></div>
+      <div><label for="mL" data-t="mL">Neck base to crotch, cm (optional)</label><input id="mL" type="number" inputmode="decimal" min="20" max="90" step="0.5"></div>
+    </div>
+    <div class="row" style="margin-top:12px"><button class="go" id="mGo" data-t="mGo">Find the size</button></div>
+  </details>
+  <details>
+    <summary data-t="chartH">The size chart used here</summary>
+    <p class="note" data-t="chartP">Body measurements per size from the NEXT boys size guide. Many Asian shops label kids' sizes by height (100, 110, 120 and so on), and the page gives that label too.</p>
+    <div class="scroll"><table id="chartT"><thead><tr><th data-t="cAge">Age</th><th data-t="cHeight">Height</th><th data-t="cChest2">Chest</th><th data-t="cWaist">Waist</th></tr></thead><tbody></tbody></table></div>
+    <p class="note"><a href="https://zendesk.next.co.uk/hc/en-gb/articles/28404300755857-Older-Boys-3-16-yrs-Sizing-Guide" data-t="chartSrc">NEXT older boys sizing guide</a></p>
+  </details>
+</div></section>
+</main>
+
+<footer><div class="wrap">
+  <p data-t="foot1">Nothing is uploaded: the file is read and measured inside this page on your phone.</p>
+  <p data-t="foot3">The photo scan finds his outline with MediaPipe Pose (Apache 2.0), inside the page.</p>
+  <p data-t="foot2">A good LiDAR scan is usually within about 1 to 2 cm. Measure twice and compare if a size is close.</p>
+</div></footer>
+</div>
+
+<script src="lib/three.min.js"></script>
+<script src="measure.js"></script>
+<script src="sample.js"></script>
+<script src="photo.js"></script>
+<script src="turn.js"></script>
+<script src="app.js"></script>
+<script src="wiz.js"></script>
+<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
+<script>if ('serviceWorker' in navigator && location.protocol === 'https:' && !/claude\.(ai|site)|claudeusercontent/.test(location.host)) navigator.serviceWorker.register('sw.js').catch(() => {});</script>
+</body>
+</html>
