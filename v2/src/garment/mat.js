@@ -52,7 +52,8 @@ export function calibrateFromMarkers(markers, mat = MATS.A1, printScale = null) 
   if (holdoutMm !== null && holdoutMm > 3) problems.push('mat_geometry_unstable');
   if (known.length < 4) problems.push('only_three_markers');
   if (printScale === null) problems.push('print_scale_not_checked');
-  return { H, Hinv: inv3(H), problems, rmsMm, holdoutMm, found: ids, source: printScale === null ? 'mat_unchecked' : 'mat_tape_checked', printScale: s, mat: mat.id };
+  const exclude = [0, 1, 2, 3].map(id => { const c = markerCorners(mat, id); return [c[0][0] * s, c[0][1] * s, c[2][0] * s, c[2][1] * s]; });
+  return { H, Hinv: inv3(H), problems, rmsMm, holdoutMm, found: ids, matSize: [mat.size[0] * s, mat.size[1] * s], exclude, paper: 'mat', orientation: 'portrait', source: printScale === null ? 'mat_unchecked' : 'mat_tape_checked', printScale: s, mat: mat.id };
 }
 
 /** SVG for the mat, in millimetres, with a code for each marker, a ruler and the check line. */

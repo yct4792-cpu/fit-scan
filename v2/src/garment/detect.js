@@ -10,10 +10,11 @@ export const GARMENT_ALGO = 'fitscan-garment-detect/2.0.0';
 /** Rectify the photo onto the paper plane. mmPerPx sets the output resolution. */
 export function rectify(img, cal, { mmPerPx = 2, limitMm = 1800 } = {}) {
   const corners = [[0, 0], [img.width, 0], [img.width, img.height], [0, img.height]].map(p => apply(cal.H, p));
-  const sheet = paperCorners(cal.paper, cal.orientation)[2];
+  const sheet = cal.matSize || paperCorners(cal.paper, cal.orientation)[2];
   const cx = sheet[0] / 2, cy = sheet[1] / 2;
   let x0 = Math.max(cx - limitMm, Math.min(...corners.map(p => p[0]))), x1 = Math.min(cx + limitMm, Math.max(...corners.map(p => p[0])));
   let y0 = Math.max(cy - limitMm, Math.min(...corners.map(p => p[1]))), y1 = Math.min(cy + limitMm, Math.max(...corners.map(p => p[1])));
+  if (cal.matSize) { x0 = Math.max(x0, 3); y0 = Math.max(y0, 3); x1 = Math.min(x1, sheet[0] - 3); y1 = Math.min(y1, sheet[1] - 3); } // the mat itself is the surface
   const W = Math.max(1, Math.round((x1 - x0) / mmPerPx)), Hh = Math.max(1, Math.round((y1 - y0) / mmPerPx));
   const data = new Uint8ClampedArray(W * Hh * 4), valid = new Uint8Array(W * Hh), rgb = [0, 0, 0];
   for (let y = 0; y < Hh; y++) for (let x = 0; x < W; x++) {
@@ -33,10 +34,13 @@ function lab(r, g, b) { // approximate perceptual space (no gamma), good enough 
  */
 export function segmentGarment(rect, cal) {
   const { img, valid } = rect, W = img.width, H = img.height, N = W * H;
-  const sheet = paperCorners(cal.paper, cal.orientation)[2];
   const paperMask = new Uint8Array(N), pad = 10;
-  const [p0x, p0y] = rect.toPx(-pad, -pad), [p1x, p1y] = rect.toPx(sheet[0] + pad, sheet[1] + pad);
-  for (let y = Math.max(0, Math.floor(p0y)); y <= Math.min(H - 1, Math.ceil(p1y)); y++) for (let x = Math.max(0, Math.floor(p0x)); x <= Math.min(W - 1, Math.ceil(p1x)); x++) paperMask[y * W + x] = 1;
+  // areas to ignore: the A4 sheet, or the mat's markers
+  const rects = cal.exclude || (() => { const sh = paperCorners(cal.paper, cal.orientation)[2]; return [[0, 0, sh[0], sh[1]]]; })();
+  for (const [ax, ay, bx, by] of rects) {
+    const [p0x, p0y] = rect.toPx(ax - pad, ay - pad), [p1x, p1y] = rect.toPx(bx + pad, by + pad);
+    for (let y = Math.max(0, Math.floor(p0y)); y <= Math.min(H - 1, Math.ceil(p1y)); y++) for (let x = Math.max(0, Math.floor(p0x)); x <= Math.min(W - 1, Math.ceil(p1x)); x++) paperMask[y * W + x] = 1;
+  }
   // surface colour: median of valid pixels on the border of the valid area
   const L = new Float32Array(N), A = new Float32Array(N), B = new Float32Array(N);
   for (let i = 0; i < N; i++) { const c = lab(img.data[i * 4], img.data[i * 4 + 1], img.data[i * 4 + 2]); L[i] = c[0]; A[i] = c[1]; B[i] = c[2]; }

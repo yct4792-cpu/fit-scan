@@ -45,3 +45,16 @@ test('Mat: a missing or covered marker is reported; two markers are refused', ()
   // unchecked print scale is flagged
   assert.ok(calibrateFromMarkers(det, mat).problems.includes('print_scale_not_checked'));
 });
+
+test('Mat: tee on the mat is measured automatically through the marker calibration', async () => {
+  const { detectGarment } = await import('../../src/garment/detect.js');
+  const { measureAll, axisFrom } = await import('../../src/garment/measure.js');
+  const mat = MATS.A3, r = matScene(mat, { tilt: 5, rot: 0.05 });
+  const det = new AR.Detector({ dictionaryName: 'ARUCO_MIP_36h12', maxHammingDistance: 3 }).detect(r.img).map(m => ({ id: m.id, corners: m.corners.map(c => [c.x, c.y]) }));
+  const cal = calibrateFromMarkers(det, mat, 1);
+  const g = detectGarment(r.img, cal);
+  assert.ok(g.ok, JSON.stringify(g.problems));
+  const m = measureAll(g.points, cal.H, axisFrom(cal.H, ...g.axisImg));
+  console.log('MAT_GARMENT ' + JSON.stringify({ flatChest: m.flatChest.valueMm, length: m.length.valueMm, truth: r.truth }));
+  assert.ok(Math.abs(m.flatChest.valueMm - r.truth.flatChest) < 5); assert.ok(Math.abs(m.length.valueMm - r.truth.length) < 5);
+});
